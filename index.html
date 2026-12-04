@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132b45">
+  <meta name="description" content="Aplikasi presensi karyawan online Megay Studio">
+  <title>Megay Attendance</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">M</div><div><strong id="companyName">MEGAY ATTENDANCE</strong><small>Employee attendance system</small></div></div>
+    <div class="top-actions"><span id="networkStatus" class="status-pill">Memeriksa koneksi…</span><button id="installBtn" class="btn btn-outline hidden">Install App</button></div>
+  </header>
+  <main class="shell">
+    <section id="loginView" class="login-layout">
+      <div class="intro">
+        <span class="eyebrow">SMART WORKPLACE · ONLINE PRESENCE</span>
+        <h1>Presensi lebih mudah.<br><em>Data lebih teratur.</em></h1>
+        <p>Catat kehadiran dari lokasi kerja yang terdaftar dan pantau riwayat presensi Anda dalam satu aplikasi.</p>
+        <div class="feature-line"><span>✓ Validasi radius GPS</span><span>✓ Rekap mandiri</span><span>✓ Terhubung ke Sheets</span></div>
+      </div>
+      <form id="loginForm" class="panel login-card">
+        <div class="panel-heading"><div class="icon-tile">↗</div><div><h2>Masuk ke akun</h2><p>Gunakan email terdaftar dan PIN Anda.</p></div></div>
+        <label>Email karyawan<input id="email" type="email" autocomplete="username" placeholder="nama@perusahaan.com" required></label>
+        <label>PIN<input id="pin" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="current-password" placeholder="Minimal 6 digit" required></label>
+        <button class="btn btn-primary full" type="submit">Masuk <span>→</span></button>
+        <p id="loginMessage" class="message" aria-live="polite"></p>
+        <div class="login-foot">Akses hanya untuk karyawan yang telah didaftarkan administrator.</div>
+      </form>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="welcome-row"><div><span class="eyebrow" id="todayLabel">HARI INI</span><h1>Halo, <span id="employeeName">Karyawan</span> 👋</h1><p class="muted" id="employeeMeta">Memuat profil…</p></div><button id="logoutBtn" class="btn btn-outline">Keluar</button></div>
+      <nav class="tabs" aria-label="Navigasi utama"><button class="tab active" data-tab="attendance">Presensi</button><button class="tab" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="history">Rekap Saya</button><button class="tab hidden" id="adminTabButton" data-tab="admin">Administrator</button></nav>
+
+      <section id="attendanceTab" class="tab-content">
+        <div class="grid-main">
+          <div class="panel attendance-panel">
+            <div class="section-head"><div><span class="eyebrow">PRESENSI HARIAN</span><h2>Catat kehadiran</h2></div><span id="locationBadge" class="status-pill neutral">Lokasi belum diperiksa</span></div>
+            <div class="clock" id="liveClock">--:--:--</div><div class="date-text" id="liveDate">Memuat tanggal…</div>
+            <div class="today-status">
+              <div><small>Clock In</small><strong id="todayIn">—</strong></div><div><small>Clock Out</small><strong id="todayOut">—</strong></div><div><small>Status</small><strong id="todayState">Belum hadir</strong></div>
+            </div>
+            <div class="location-box"><div class="location-icon">◎</div><div><strong id="locationTitle">Periksa lokasi Anda</strong><p id="locationDetail">Aktifkan GPS dan izinkan akses lokasi pada browser.</p></div><button id="checkLocationBtn" class="btn btn-outline btn-small">Cek GPS</button></div>
+            <div id="photoArea" class="photo-area hidden"><label class="checkline"><input type="checkbox" id="takePhoto"> Sertakan foto selfie (opsional)</label><input type="file" id="selfie" accept="image/*" capture="user" class="hidden"><button id="photoBtn" type="button" class="btn btn-outline btn-small">Ambil / pilih foto</button><span id="photoName" class="muted tiny">Belum ada foto</span></div>
+            <div class="action-row"><button id="clockInBtn" class="btn btn-primary action-btn" disabled>Clock In <span>↗</span></button><button id="clockOutBtn" class="btn btn-dark action-btn" disabled>Clock Out <span>↘</span></button></div>
+            <p id="attendanceMessage" class="message" aria-live="polite">Periksa GPS sebelum melakukan presensi.</p>
+            <p class="tiny muted">Presensi hanya diterima jika berada dalam radius lokasi kerja yang ditentukan admin. Pastikan izin lokasi aktif.</p>
+          </div>
+          <aside class="side-stack">
+            <div class="panel mini-panel"><span class="eyebrow">INFORMASI LOKASI</span><h3 id="officeName">Lokasi kerja</h3><p id="officeAddress" class="muted">Lokasi kantor ditentukan administrator.</p><div class="radius-line"><span>Radius presensi</span><strong id="officeRadius">—</strong></div></div>
+            <div class="panel mini-panel accent-panel"><span class="eyebrow">TIPS PRESENSI</span><h3>Pastikan data akurat</h3><ul><li>Aktifkan GPS dengan akurasi tinggi.</li><li>Gunakan koneksi internet stabil.</li><li>Jangan tutup halaman saat mengirim presensi.</li></ul></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="dashboardTab" class="tab-content hidden">
+        <div class="section-head"><div><span class="eyebrow">RINGKASAN PRIBADI</span><h2>Dashboard presensi</h2></div><button id="refreshDashboard" class="btn btn-outline btn-small">↻ Perbarui</button></div>
+        <div class="stats-grid"><div class="stat-card"><small>Hadir bulan ini</small><strong id="statPresent">0</strong><span>Hari</span></div><div class="stat-card"><small>Terlambat</small><strong id="statLate">0</strong><span>Kejadian</span></div><div class="stat-card"><small>Izin / Sakit</small><strong id="statLeave">0</strong><span>Hari</span></div><div class="stat-card"><small>Total presensi</small><strong id="statEvents">0</strong><span>Aktivitas</span></div></div>
+        <div class="panel"><div class="section-head"><div><h3>Aktivitas terbaru</h3><p class="muted">10 transaksi presensi terakhir</p></div></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Clock In</th><th>Clock Out</th><th>Status</th></tr></thead><tbody id="dashboardRows"><tr><td colspan="4">Belum ada data.</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="adminTab" class="tab-content hidden">
+        <div class="section-head"><div><span class="eyebrow">PENGELOLAAN SISTEM</span><h2>Administrator</h2><p class="muted">Kelola karyawan dan pengaturan lokasi presensi.</p></div><button id="refreshEmployees" class="btn btn-outline btn-small">↻ Perbarui</button></div>
+        <div class="grid-main">
+          <div class="panel">
+            <h3>Tambah / perbarui karyawan</h3>
+            <form id="employeeForm" class="admin-form">
+              <label>ID Karyawan<input id="empId" required placeholder="EMP001"></label>
+              <label>Nama lengkap<input id="empName" required></label>
+              <label>Email<input id="empEmail" type="email" required></label>
+              <label>Departemen<input id="empDepartment" placeholder="Produksi"></label>
+              <label>Role<select id="empRole"><option value="EMPLOYEE">Karyawan</option><option value="ADMIN">Administrator</option></select></label>
+              <label>PIN baru<input id="empPin" inputmode="numeric" type="password" minlength="6" maxlength="12" required placeholder="6–12 digit"></label>
+              <button class="btn btn-primary" type="submit">Simpan karyawan</button>
+              <p id="employeeMessage" class="message" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Pengaturan lokasi & perusahaan</h3>
+            <form id="settingsForm" class="admin-form">
+              <label>Nama perusahaan<input id="setCompany"></label><label>Nama lokasi<input id="setOffice"></label>
+              <label>Alamat lokasi<input id="setAddress"></label><label>Latitude<input id="setLat" type="number" step="any"></label>
+              <label>Longitude<input id="setLng" type="number" step="any"></label><label>Radius (meter)<input id="setRadius" type="number" min="10"></label>
+              <label>Jam masuk<input id="setStart" type="time"></label><label>Toleransi terlambat (menit)<input id="setTolerance" type="number" min="0"></label>
+              <label>Akurasi GPS maksimum (meter)<input id="setAccuracy" type="number" min="10"></label>
+              <label class="checkline"><input id="setPhoto" type="checkbox"> Aktifkan foto presensi opsional</label>
+              <button class="btn btn-primary" type="submit">Simpan pengaturan</button><p id="settingsMessage" class="message" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+        <div class="panel"><div class="section-head"><div><h3>Daftar karyawan</h3><p class="muted">PIN tidak ditampilkan. Reset PIN dengan menyimpan ulang data karyawan.</p></div></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Nama</th><th>Email</th><th>Departemen</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="employeeRows"><tr><td colspan="7">Memuat data…</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="historyTab" class="tab-content hidden">
+        <div class="section-head"><div><span class="eyebrow">RIWAYAT KEHADIRAN</span><h2>Rekap presensi saya</h2></div></div>
+        <div class="panel filter-panel"><label>Dari tanggal<input id="dateFrom" type="date"></label><label>Sampai tanggal<input id="dateTo" type="date"></label><button id="filterBtn" class="btn btn-primary">Tampilkan</button><button id="csvBtn" class="btn btn-outline">Download CSV</button></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Clock In</th><th>Clock Out</th><th>Durasi</th><th>Status</th></tr></thead><tbody id="historyRows"><tr><td colspan="5">Pilih periode untuk melihat data.</td></tr></tbody></table></div><p id="historyMessage" class="message"></p></div>
+      </section>
+    </section>
+    <footer><span>© <span id="year"></span> Megay Studio</span><span>Online Attendance · Commercial Edition 2.0.0</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
